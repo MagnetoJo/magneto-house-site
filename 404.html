@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page introuvable — Magneto House</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<style>
+@font-face{font-family:"Montserrat";font-weight:900;font-display:swap;src:url(/fonts/montserrat-latin-900-normal.woff2) format("woff2")}
+@font-face{font-family:"DM Sans";font-weight:400;font-display:swap;src:url(/fonts/dm-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"DM Sans";font-weight:700;font-display:swap;src:url(/fonts/dm-sans-latin-700-normal.woff2) format("woff2")}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:#0a0a0a;color:#f3eee7;font:17px/1.6 "DM Sans",system-ui,sans-serif}
+header{padding:12px max(5vw,18px)}header img{height:40px;width:auto;display:block}
+main{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:900px;margin:0 auto;padding:40px max(5vw,18px) 80px}
+.code{font:900 clamp(90px,20vw,200px)/1 Montserrat,"Arial Black",sans-serif;color:#fc4717;margin:0}
+.code i{display:inline-block;width:.62em;height:.62em;border-radius:50%;background:#fc4717;vertical-align:.04em;animation:p 1.6s ease-in-out infinite}
+@keyframes p{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.code i{animation:none}}
+h1{font:900 clamp(26px,4.5vw,44px)/1.1 Montserrat,"Arial Black",sans-serif;text-transform:uppercase;margin:18px 0 12px}
+p{color:#b5aca2;max-width:52ch}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:999px;font-weight:700;text-decoration:none}
+.or{background:#d93a0c;color:#fff}.gh{border:2px solid #f3eee7;color:#f3eee7}
+:focus-visible{outline:3px solid #fc4717;outline-offset:3px}
+</style>
+</head>
+<body>
+<header><a href="/" aria-label="Magneto House, accueil"><img src="/img/logo.svg" alt="Magneto House"></a></header>
+<main>
+<p class="code" aria-hidden="true">4<i></i>4</p>
+<h1>Coupez ! Cette page n'est pas au conducteur.</h1>
+<p>La page que vous cherchez n'existe pas ou a changé d'adresse. Le plateau, lui, est toujours là.</p>
+<div class="cta"><a class="btn or" href="/">Retour à l'accueil</a><a class="btn gh" href="/#contact">Réserver une visite</a></div>
+</main>
+</body>
+</html>
