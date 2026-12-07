@@ -211,6 +211,7 @@ footer button{background:none;border:0;color:#f3eee7;font:inherit;text-decoratio
 .todo{color:var(--or)}
 .fe{display:block;color:#b3261e;font-size:14px;margin-top:6px}.fe:empty{display:none}
 input[aria-invalid=true],textarea[aria-invalid=true]{border-color:#b3261e}
+.opt{font-weight:400;color:var(--mut)}
 .consent{font-size:14px;color:var(--mut)}.consent a{color:inherit}
 .flinks{display:flex;flex-wrap:wrap;gap:6px 22px}.flinks a{color:#f3eee7;padding:10px 0}
 .nocookie{width:100%;max-width:1240px;margin:14px auto 0;font-size:14px}
@@ -418,6 +419,8 @@ input[aria-invalid=true],textarea[aria-invalid=true]{border-color:#b3261e}
         <div><label for="soc">Société ou chaîne</label><input id="soc" name="societe" autocomplete="organization" maxlength="100"></div>
         <div><label for="cto">Téléphone ou e-mail</label><input id="cto" name="contact" autocomplete="email" required maxlength="120" inputmode="email" aria-describedby="cto-e" placeholder="06 12 34 56 78 ou nom@societe.fr"><span class="fe" id="cto-e"></span></div>
         <div><span class="fl" id="fmtL">Votre format</span><div class="chips" role="group" aria-labelledby="fmtL" id="chips"></div></div>
+        <div><span class="fl" id="srcL">Comment nous avez-vous connus ? <span class="opt">(facultatif)</span></span><div class="chips" role="group" aria-labelledby="srcL" id="srcChips"></div>
+          <div id="srcMoreW" hidden style="margin-top:12px"><label for="srcMore" id="srcMoreL" class="fl" style="font-weight:500">Précisez</label><input id="srcMore" name="source_detail" maxlength="120"></div></div>
         <div><label for="msg">Votre projet en deux lignes (facultatif)</label><textarea id="msg" name="projet" maxlength="1500"></textarea></div>
         <p class="err" id="err" role="alert"></p>
         <input type="checkbox" name="botcheck" id="botcheck" tabindex="-1" autocomplete="off" style="display:none">
@@ -554,6 +557,14 @@ $('faqList').innerHTML=faq.map(([q,a])=>`<details><summary>${q}</summary><p>${a}
 
 const fmts=["Corporate","Événement","Podcast vidéo","Émission","Live","Media training","Autre"];
 let fmt="Corporate";
+/* « Comment nous avez-vous connus ? » : facultatif, un seul choix, re-cliquer pour désélectionner */
+const srcs=[["Bouche-à-oreille","Qui vous a parlé de nous ? (facultatif)"],["Magneto Serge",""],["Une émission tournée ici","Laquelle ? Émission ou podcast (facultatif)"],["LinkedIn",""],["Instagram",""],["Google",""],["Google Maps",""],["Un événement, un salon","Lequel ? (facultatif)"],["Plateforme de location","Laquelle ? (facultatif)"],["Autre","Précisez (facultatif)"]];
+let src="";
+$('srcChips').innerHTML=srcs.map(([s])=>`<button type="button" aria-pressed="false">${s}</button>`).join('');
+$('srcChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  src=b.getAttribute('aria-pressed')==='true'?"":b.textContent;
+  $('srcChips').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b&&src?'true':'false'));
+  const q=(srcs.find(x=>x[0]===src)||[])[1]||"";$('srcMoreW').hidden=!q;$('srcMoreL').textContent=q;if(!q)$('srcMore').value=""});
 $('chips').innerHTML=fmts.map(f=>`<button type="button" aria-pressed="${f===fmt}">${f}</button>`).join('');
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fmt=b.textContent;$('chips').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 /* Statistiques de visite : Cloudflare Web Analytics, sans cookie. Coller le jeton entre les guillemets pour l'activer. */
@@ -573,7 +584,7 @@ $('f').addEventListener('submit',async e=>{
   /* anti-spam : case invisible piège à robots + envoi trop rapide après l'ouverture de la page */
   if($('botcheck').checked||performance.now()<3000)return;
   $('err').textContent="";
-  const body=`Nom : ${v('nom')}\nSociété ou chaîne : ${v('soc')||'—'}\nContact : ${v('cto')}\nFormat : ${fmt}\nProjet : ${v('msg')||'—'}`;
+  const body=`Nom : ${v('nom')}\nSociété ou chaîne : ${v('soc')||'—'}\nContact : ${v('cto')}\nFormat : ${fmt}\nComment nous avez-vous connus : ${src?src+(v('srcMore')?' — '+v('srcMore'):''):'—'}\nProjet : ${v('msg')||'—'}`;
   const fallback=()=>{$('recap').textContent=body;
     $('mailBtn').href="mailto:joseph@magnetohouse.com?subject="+encodeURIComponent("Demande de visite — "+fmt)+"&body="+encodeURIComponent(body);
     $('done').classList.add('on');$('done').scrollIntoView({block:'nearest'})};
@@ -581,13 +592,13 @@ $('f').addEventListener('submit',async e=>{
   const btn=$('sendBtn');btn.disabled=true;btn.textContent="Envoi en cours…";
   try{
     const data={subject:"Demande de visite — "+fmt+" — "+v('nom'),from_name:"Site Magneto House",
-      Nom:v('nom'),"Société":v('soc')||'—',Contact:v('cto'),Format:fmt,Projet:v('msg')||'—'};
+      Nom:v('nom'),"Société":v('soc')||'—',Contact:v('cto'),Format:fmt,"Connu via":src?src+(v('srcMore')?' — '+v('srcMore'):''):'—',Projet:v('msg')||'—'};
     if(/@/.test(v('cto')))data.replyto=v('cto');
     /* une demande envoyée à chaque destinataire ; réussi dès qu'au moins un envoi passe */
     const send=k=>fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(Object.assign({access_key:k},data))}).then(r=>r.json()).then(j=>{if(!j.success)throw new Error(j.message||"échec");return j});
     const res=await Promise.allSettled(W3F_KEYS.map(send));
     if(!res.some(x=>x.status==='fulfilled'))throw new Error("échec");
-    $('f').querySelectorAll('input:not([type=checkbox]),textarea').forEach(x=>x.value='');
+    $('f').querySelectorAll('input:not([type=checkbox]),textarea').forEach(x=>x.value='');src="";$('srcMoreW').hidden=true;$('srcChips').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));
     btn.style.display='none';$('sent').classList.add('on');$('sent').scrollIntoView({block:'nearest'});
   }catch(_){btn.disabled=false;btn.textContent="Envoyer ma demande de visite";fallback()}
 });
