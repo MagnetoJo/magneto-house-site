@@ -560,7 +560,7 @@ $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 const CF_TOKEN="";
 if(CF_TOKEN&&location.hostname.indexOf('claudeusercontent')<0){const s=document.createElement('script');s.defer=true;s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon',JSON.stringify({token:CF_TOKEN}));document.body.appendChild(s)}
 /* Envoi du formulaire : par Web3Forms dès que la clé est renseignée ; sinon, ou si l'envoi échoue, le visiteur envoie le mail lui-même */
-const W3F_KEY=""; /* <- coller ici la clé reçue de web3forms.com, entre les guillemets */
+const W3F_KEY="0fc3bbf7-1f6f-4d95-b1ac-cf31dba40dd4"; /* <- coller ici la clé reçue de web3forms.com, entre les guillemets */
 $('f').addEventListener('submit',async e=>{
   e.preventDefault();
   const v=id=>$(id).value.trim();
