@@ -560,7 +560,7 @@ $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 const CF_TOKEN="";
 if(CF_TOKEN&&location.hostname.indexOf('claudeusercontent')<0){const s=document.createElement('script');s.defer=true;s.src='https://static.cloudflareinsights.com/beacon.min.js';s.setAttribute('data-cf-beacon',JSON.stringify({token:CF_TOKEN}));document.body.appendChild(s)}
 /* Envoi du formulaire : par Web3Forms dès que la clé est renseignée ; sinon, ou si l'envoi échoue, le visiteur envoie le mail lui-même */
-const W3F_KEY="0fc3bbf7-1f6f-4d95-b1ac-cf31dba40dd4"; /* <- coller ici la clé reçue de web3forms.com, entre les guillemets */
+const W3F_KEYS=["0fc3bbf7-1f6f-4d95-b1ac-cf31dba40dd4","f4a00707-63bf-42bb-806b-36126489b462"]; /* clés Web3Forms : Joseph, Emma */
 $('f').addEventListener('submit',async e=>{
   e.preventDefault();
   const v=id=>$(id).value.trim();
@@ -577,15 +577,16 @@ $('f').addEventListener('submit',async e=>{
   const fallback=()=>{$('recap').textContent=body;
     $('mailBtn').href="mailto:joseph@magnetohouse.com?subject="+encodeURIComponent("Demande de visite — "+fmt)+"&body="+encodeURIComponent(body);
     $('done').classList.add('on');$('done').scrollIntoView({block:'nearest'})};
-  if(!W3F_KEY){fallback();return}
+  if(!W3F_KEYS.length){fallback();return}
   const btn=$('sendBtn');btn.disabled=true;btn.textContent="Envoi en cours…";
   try{
-    const data={access_key:W3F_KEY,subject:"Demande de visite — "+fmt+" — "+v('nom'),from_name:"Site Magneto House",
+    const data={subject:"Demande de visite — "+fmt+" — "+v('nom'),from_name:"Site Magneto House",
       Nom:v('nom'),"Société":v('soc')||'—',Contact:v('cto'),Format:fmt,Projet:v('msg')||'—'};
     if(/@/.test(v('cto')))data.replyto=v('cto');
-    const r=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(data)});
-    const j=await r.json();
-    if(!j.success)throw new Error(j.message||"échec");
+    /* une demande envoyée à chaque destinataire ; réussi dès qu'au moins un envoi passe */
+    const send=k=>fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(Object.assign({access_key:k},data))}).then(r=>r.json()).then(j=>{if(!j.success)throw new Error(j.message||"échec");return j});
+    const res=await Promise.allSettled(W3F_KEYS.map(send));
+    if(!res.some(x=>x.status==='fulfilled'))throw new Error("échec");
     $('f').querySelectorAll('input:not([type=checkbox]),textarea').forEach(x=>x.value='');
     btn.style.display='none';$('sent').classList.add('on');$('sent').scrollIntoView({block:'nearest'});
   }catch(_){btn.disabled=false;btn.textContent="Envoyer ma demande de visite";fallback()}
